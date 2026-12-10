@@ -95,11 +95,8 @@ body.cursor-idle * {
 input:focus-visible + .slider { box-shadow: 0 0 0 0.125rem var(--container-bg), 0 0 0 0.25rem var(--main-color); }
 input.gp-focus + .slider { box-shadow: 0 0 0 0.125rem var(--container-bg), 0 0 0 0.25rem var(--main-color); }
 
-.size-circle input:focus-visible ~ .checkmark { box-shadow: 0 0 0 0.125rem var(--container-bg), 0 0 0 0.25rem var(--main-color); }
-.size-circle input.gp-focus ~ .checkmark { box-shadow: 0 0 0 0.125rem var(--container-bg), 0 0 0 0.25rem var(--main-color); }
-
-.switch input:focus-visible, .size-circle input:focus-visible { outline: none !important; }
-.switch input.gp-focus, .size-circle input.gp-focus { outline: none !important; }
+.switch input:focus-visible { outline: none !important; }
+.switch input.gp-focus { outline: none !important; }
 
 #time:focus-visible { outline-color: var(--main-color); outline-offset: 0.75rem; }
 #time.gp-focus { outline-color: var(--main-color); outline-offset: 0.75rem; }
@@ -379,34 +376,18 @@ body:not(.is-loaded) #clock-container {
 
 .controls-divider { width: 100%; max-width: 17.5rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem; padding-bottom: 0.625rem; margin-top: 1.25rem; display: flex; justify-content: center; }
 
-.size-selector { display: flex; gap: 0.75rem; padding: 0.375rem 0; }
+.size-row { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.375rem 0; }
 
-.size-circle { position: relative; cursor: pointer; transition: var(--transition-main); }
-#fade-controls.hidden-ui .size-circle:nth-child(1) { transform: translateX(5rem); }
-#fade-controls.hidden-ui .size-circle:nth-child(2) { transform: translateX(1.625rem); }
-#fade-controls.hidden-ui .size-circle:nth-child(3) { transform: translateX(-1.625rem); }
-#fade-controls.hidden-ui .size-circle:nth-child(4) { transform: translateX(-5rem); }
+.size-a { color: var(--text-muted); font-weight: bold; line-height: 1; user-select: none; }
+.size-a-small { font-size: 0.7rem; }
+.size-a-large { font-size: 1.15rem; }
 
-.checkmark {
-    display: flex; align-items: center; justify-content: center;
-    height: 2.625rem; width: 2.625rem;
-    background-color: #0c0c0c;
-    border: 1px solid #222;
-    border-radius: 50%;
-    font-size: 0.8rem; font-weight: bold; color: #555;
-    transition: 0.3s;
+#size-slider {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+    background: linear-gradient(to right, var(--main-color) var(--fill, 30%), rgba(128, 128, 128, 0.35) var(--fill, 30%));
 }
-
-[data-theme="light"] .checkmark { background-color: #ddd; color: #666; border-color: #ccc; }
-
-.size-circle input:checked ~ .checkmark {
-    background-color: var(--main-color);
-    border-color: #fff;
-    color: #fff;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
-}
-
-.size-circle input { position: absolute; opacity: 0; width: 100%; height: 100%; left: 0; top: 0; margin: 0; cursor: pointer; z-index: 2; }
 
 #clock-settings {
     position: fixed;
@@ -604,7 +585,6 @@ body.slideshow-active #slideshow-overlay { opacity: 1; }
         padding-bottom: 0.3125rem;
     }
     .toggle-grid { gap: 0.375rem 0.625rem; }
-    .checkmark { height: 2.25rem; width: 2.25rem; font-size: 0.75rem; }
 
     #clock-settings {
         width: 15.625rem;

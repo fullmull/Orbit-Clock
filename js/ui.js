@@ -1,4 +1,4 @@
-import { root, container, fadeControls, settingsMenu, glowSlider, glowToggle, rainbowOrbitToggle, hElem, mElem, sWrap, formatToggle, secondsToggle, layoutToggle, favicon, ctx } from './elements.js';
+import { root, container, fadeControls, settingsMenu, glowSlider, glowToggle, rainbowOrbitToggle, hElem, mElem, sWrap, formatToggle, secondsToggle, layoutToggle, favicon, ctx, sizeSlider } from './elements.js';
 import { state } from './state.js';
 
 export const applyGlow = (val) => {
@@ -8,11 +8,12 @@ export const applyGlow = (val) => {
     glowSlider.style.background = `linear-gradient(to right, var(--main-color) ${percent}%, #333 ${percent}%)`;
 };
 
-export const setClockSize = (sizeValue) => {
-    const scaleMap = { '4rem': 0.55, '8rem': 0.70, '12rem': 0.85, '16rem': 1.0 };
-    const scale = scaleMap[sizeValue] || 0.85;
-    root.style.setProperty('--size-scale', scale);
-    localStorage.setItem('clockSize', sizeValue);
+export const setClockSize = (percent) => {
+    const value = Math.min(100, Math.max(55, Number(percent) || 70));
+    root.style.setProperty('--size-scale', value / 100);
+    sizeSlider.value = value;
+    sizeSlider.style.setProperty('--fill', `${((value - 55) / 45) * 100}%`);
+    localStorage.setItem('clockScale', value);
 };
 
 export const updateGlowState = () => {
@@ -25,7 +26,7 @@ export const updateRainbowOrbitState = () => {
 };
 
 const hideUI = () => {
-    if (settingsMenu.style.display === 'block') return;
+    if (settingsMenu.style.display === 'block' || state.isSizing) return;
     container.classList.add('hidden-ui');
     fadeControls.classList.add('hidden-ui');
     document.querySelectorAll('.gp-focus').forEach(e => e.classList.remove('gp-focus'));

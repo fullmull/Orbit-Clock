@@ -80,10 +80,14 @@ export function initCursorTrail() {
   function onMousemove(e) {
     function c(e) {
       if (!ctx.running || isHoveringSettings) return;
-      (e.touches
-        ? ((pos.x = e.touches[0].pageX), (pos.y = e.touches[0].pageY))
-        : ((pos.x = e.clientX - 2), (pos.y = e.clientY - 2)),
-        e.preventDefault());
+      if (e.touches) {
+        pos.x = e.touches[0].pageX;
+        pos.y = e.touches[0].pageY;
+        e.preventDefault();
+      } else {
+        pos.x = e.clientX - 2;
+        pos.y = e.clientY - 2;
+      }
       wake();
     }
     function l(e) {

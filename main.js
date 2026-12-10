@@ -1,4 +1,4 @@
-import { root, container, timeElem, settingsMenu, header, closeBtn, colorPicker, hueSlider, satSlider, litSlider, glowSlider, formatToggle, secondsToggle, glowToggle, layoutToggle, themeToggle, rainbowOrbitToggle, adaptiveToggle, slideshowToggle, slideshowContainer, fadeControls, hElem, mElem, sWrap, slide1, slide2, trailToggle } from './js/elements.js';
+import { root, container, timeElem, settingsMenu, header, closeBtn, colorPicker, hueSlider, satSlider, litSlider, glowSlider, formatToggle, secondsToggle, glowToggle, layoutToggle, themeToggle, rainbowOrbitToggle, adaptiveToggle, slideshowToggle, slideshowContainer, fadeControls, hElem, mElem, sWrap, slide1, slide2, trailToggle, sizeSlider } from './js/elements.js';
 import { state } from './js/state.js';
 import { toggleFullscreen, hexToHsl } from './js/utils.js';
 import { updateColorFromGamepad, updateColorFromNative } from './js/color.js';
@@ -156,9 +156,13 @@ trailToggle.onchange = () => {
     cursorTrail.setTrailActive(trailToggle.checked);
 };
 
-document.querySelectorAll('input[name="size-option"]').forEach(radio => {
-    radio.onchange = (e) => setClockSize(e.target.value);
-});
+sizeSlider.addEventListener('input', () => setClockSize(sizeSlider.value));
+sizeSlider.addEventListener('pointerdown', () => { state.isSizing = true; });
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => {
+    if (!state.isSizing) return;
+    state.isSizing = false;
+    showUI();
+}));
 
 document.addEventListener('dblclick', toggleFullscreen);
 document.addEventListener('keydown', (e) => {
@@ -181,7 +185,8 @@ document.addEventListener('pointerdown', (e) => {
 const init = () => {
     const savedColor = localStorage.getItem('clockColor') || '#2830cc';
     const savedGlow  = localStorage.getItem('clockGlow') || '15';
-    const savedSize  = localStorage.getItem('clockSize') || '8rem';
+    const legacySizes = { '4rem': 55, '8rem': 70, '12rem': 85, '16rem': 100 };
+    const savedSize  = Number(localStorage.getItem('clockScale')) || legacySizes[localStorage.getItem('clockSize')] || 70;
     const savedTheme = localStorage.getItem('theme') || 'dark';
 
     colorPicker.value = savedColor;
@@ -212,9 +217,6 @@ const init = () => {
     document.getElementById('color-row-native').classList.toggle('disabled-control', adaptiveToggle.checked);
     document.getElementById('color-row-gp').classList.toggle('disabled-control', adaptiveToggle.checked);
     root.classList.toggle('adaptive-sync', adaptiveToggle.checked);
-
-    const activeRadio = document.querySelector(`input[value="${savedSize}"]`);
-    if (activeRadio) activeRadio.checked = true;
 
     if (slideshowToggle.checked) {
         state.isSlideshowActive = true;

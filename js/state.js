@@ -1,6 +1,7 @@
 export const state = {
     fadeTimer: null,
     isDragging: false,
+    isSizing: false,
     offsetX: 0,
     offsetY: 0,
     slideshowInterval: null,
