@@ -1,4 +1,4 @@
-import { root, container, timeElem, settingsMenu, header, closeBtn, colorPicker, hueSlider, satSlider, litSlider, glowSlider, formatToggle, secondsToggle, glowToggle, layoutToggle, themeToggle, rainbowOrbitToggle, adaptiveToggle, slideshowToggle, slideshowContainer, fadeControls, hElem, mElem, sWrap, slide1, slide2, trailToggle, sizeSlider } from './js/elements.js';
+import { root, container, timeElem, settingsMenu, header, closeBtn, colorPicker, hueSlider, satSlider, litSlider, glowSlider, formatToggle, secondsToggle, glowToggle, layoutToggle, themeDark, themeLight, rainbowOrbitToggle, adaptiveToggle, slideshowToggle, slideshowContainer, fadeControls, hElem, mElem, sWrap, slide1, slide2, trailToggle, sizeSlider, wakeToggle } from './js/elements.js';
 import { state } from './js/state.js';
 import { toggleFullscreen, hexToHsl } from './js/utils.js';
 import { updateColorFromGamepad, updateColorFromNative } from './js/color.js';
@@ -6,6 +6,7 @@ import { applyGlow, setClockSize, updateGlowState, updateRainbowOrbitState, show
 import { fetchImageBatch, changeImage } from './js/slideshow.js';
 import { pollGamepad } from './js/gamepad.js';
 import { initCursorTrail } from './js/cursor.js';
+import { initWakeLock, applyWakeLock } from './js/wake.js';
 
 header.onpointerdown = (e) => {
     state.isDragging = true;
@@ -115,11 +116,11 @@ slideshowToggle.addEventListener('change', async () => {
     }
 });
 
-themeToggle.onchange = () => {
-    const theme = themeToggle.checked ? 'light' : 'dark';
+[themeDark, themeLight].forEach(el => el.addEventListener('change', () => {
+    const theme = themeLight.checked ? 'light' : 'dark';
     theme === 'light' ? root.setAttribute('data-theme', 'light') : root.removeAttribute('data-theme');
     localStorage.setItem('theme', theme);
-};
+}));
 
 [hueSlider, satSlider, litSlider].forEach(el => el.addEventListener('input', updateColorFromGamepad));
 colorPicker.addEventListener('input', updateColorFromNative);
@@ -155,6 +156,8 @@ const cursorTrail = initCursorTrail();
 trailToggle.onchange = () => {
     cursorTrail.setTrailActive(trailToggle.checked);
 };
+
+wakeToggle.addEventListener('change', applyWakeLock);
 
 sizeSlider.addEventListener('input', () => setClockSize(sizeSlider.value));
 sizeSlider.addEventListener('pointerdown', () => { state.isSizing = true; });
@@ -202,7 +205,7 @@ const init = () => {
 
     if (savedTheme === 'light') {
         root.setAttribute('data-theme', 'light');
-        themeToggle.checked = true;
+        themeLight.checked = true;
     }
 
     formatToggle.checked = localStorage.getItem('use24H') === 'true';
@@ -212,7 +215,9 @@ const init = () => {
     rainbowOrbitToggle.checked = localStorage.getItem('useRainbowOrbit') === 'true';
     slideshowToggle.checked = localStorage.getItem('useSlideshow') === 'true';
     trailToggle.checked = (localStorage.getItem('useTrail') ?? 'true') === 'true';
-    
+    wakeToggle.checked = localStorage.getItem('useWakeLock') === 'true';
+    initWakeLock();
+
     adaptiveToggle.checked = localStorage.getItem('useAdaptiveColor') === 'true';
     document.getElementById('color-row-native').classList.toggle('disabled-control', adaptiveToggle.checked);
     document.getElementById('color-row-gp').classList.toggle('disabled-control', adaptiveToggle.checked);
@@ -275,4 +280,4 @@ function manageClockSync() {
 document.addEventListener("visibilitychange", manageClockSync);
 
 init();
-manageClockSync();
+manageClockSync();

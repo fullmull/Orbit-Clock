@@ -63,8 +63,12 @@
     <div id="clock-settings" style="display: none;">
         <div id="settings-header">⠿ CUSTOMIZE</div>
         <div class="setting-row">
-            <span>Dark/Light</span>
-            <label class="switch"><input type="checkbox" id="theme-toggle"><span class="slider"></span></label>
+            <span>Theme</span>
+            <div class="segmented" role="radiogroup" aria-label="Theme">
+                <span class="seg-thumb"></span>
+                <label class="seg-option"><input type="radio" name="theme" id="theme-dark" value="dark" checked><span>Dark</span></label>
+                <label class="seg-option"><input type="radio" name="theme" id="theme-light" value="light"><span>Light</span></label>
+            </div>
         </div>
         <div class="setting-row">
             <span>Glow Effect</span>
@@ -81,6 +85,10 @@
         <div class="setting-row">
             <span>Cursor Trail</span>
             <label class="switch"><input type="checkbox" id="trail-toggle" checked><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+            <span>Keep Awake</span>
+            <label class="switch"><input type="checkbox" id="wake-toggle"><span class="slider"></span></label>
         </div>
         <div class="controls-divider" style="margin: 0.625rem 0;"></div>
         
@@ -106,4 +114,4 @@
     </div>
     <script type="module" src="main.js"></script>
 </body>
-</html>
+</html>
