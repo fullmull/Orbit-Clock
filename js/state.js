@@ -12,10 +12,10 @@ export const state = {
     slideshowRevealed: false,
     gpNavCooldown: 0,
     gpState: { a: false, b: false, x: false, y: false },
-    lastMenuFocus: document.getElementById('theme-toggle'),
+    lastMenuFocus: document.getElementById('theme-dark'),
     lastMainFocus: document.getElementById('time'),
     isGamepadMode: false,
     lastSecond: new Date().getSeconds(),
     rafId: null,
     fallbackInterval: null
-};
+};

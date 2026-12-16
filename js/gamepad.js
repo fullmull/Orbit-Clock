@@ -1,4 +1,4 @@
-import { settingsMenu, container, themeToggle, timeElem } from './elements.js';
+import { settingsMenu, container, themeDark, timeElem } from './elements.js';
 import { state } from './state.js';
 import { showUI, openMenu } from './ui.js';
 import { toggleFullscreen } from './utils.js';
@@ -61,7 +61,7 @@ export const pollGamepad = () => {
                 openMenu();
                 setTimeout(() => {
                     document.querySelectorAll('.gp-focus').forEach(e => e.classList.remove('gp-focus'));
-                    const target = (state.lastMenuFocus && state.lastMenuFocus.offsetParent !== null) ? state.lastMenuFocus : themeToggle;
+                    const target = (state.lastMenuFocus && state.lastMenuFocus.offsetParent !== null) ? state.lastMenuFocus : themeDark;
                     target.focus();
                     if(state.isGamepadMode) target.classList.add('gp-focus');
                 }, 10);
@@ -180,4 +180,4 @@ export const pollGamepad = () => {
         }
     }
     requestAnimationFrame(pollGamepad);
-};
+};
