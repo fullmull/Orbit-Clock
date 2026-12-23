@@ -3,7 +3,19 @@ import { state } from './state.js';
 import { showUI, openMenu } from './ui.js';
 import { toggleFullscreen } from './utils.js';
 
-export const pollGamepad = () => {
+let polling = false;
+
+export const initGamepad = () => {
+    const start = () => {
+        if (polling) return;
+        polling = true;
+        requestAnimationFrame(pollGamepad);
+    };
+    window.addEventListener('gamepadconnected', start);
+    if (navigator.getGamepads && Array.from(navigator.getGamepads()).some(Boolean)) start();
+};
+
+const pollGamepad = () => {
     const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
     const gp = Array.from(gamepads).find(g => g !== null && g !== undefined);
     
@@ -179,5 +191,6 @@ export const pollGamepad = () => {
             }
         }
     }
-    requestAnimationFrame(pollGamepad);
+    if (gp) requestAnimationFrame(pollGamepad);
+    else polling = false;
 };

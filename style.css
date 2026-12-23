@@ -24,13 +24,20 @@
     --glow-blur: 15px;
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-    --transition-main: all 0.8s var(--ease-out);
     --size-scale: 0.85;
     transition: --main-color 0.8s var(--ease-out);
 }
 
 :root.adaptive-sync {
     transition: --main-color 2.5s ease-in-out;
+}
+
+:root.is-coloring {
+    transition: none;
+}
+
+:root.is-sizing :is(#clock-container, #time, #h, #m, #s-wrap, .colon, .classic-sec, .stacked-sec) {
+    transition: none !important;
 }
 
 [data-theme="light"] {
@@ -134,7 +141,7 @@ body:not(.is-loaded) #clock-container {
     box-shadow: var(--glass-shadow);
     border-radius: var(--box-radius);
     z-index: 1;
-    transition: var(--transition-main), box-shadow 0.3s ease;
+    transition: padding 0.8s var(--ease-out), box-shadow 0.3s ease;
 }
 
 #clock-container::after {
@@ -165,30 +172,42 @@ body:not(.is-loaded) #clock-container {
     inset: -1px;
     padding: 0.25rem;
     border-radius: var(--box-radius);
-    background: conic-gradient(from var(--angle), transparent 50%, var(--main-color) 95%, transparent 100%);
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    animation: rotateOrbit 3s linear infinite;
+    overflow: hidden;
+    container-type: size;
     pointer-events: none;
     z-index: 5;
-    will-change: transform;
     transition: opacity 0.5s ease;
 }
 
-#clock-container.rainbow-orbit #orbit-ring {
-    background: conic-gradient(from var(--angle), transparent 50%, #f00, #ff0, #0f0, #0ff, #00f, #8b00ff, transparent 100%);
+#orbit-ring.startup-anim {
+    animation: none;
+    will-change: auto;
 }
 
-@property --angle {
-    syntax: '<angle>';
-    initial-value: 0deg;
-    inherits: false;
+.orbit-sweep {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(max(100cqw, 100cqh) * 1.5);
+    width: calc(hypot(100cqw, 100cqh) + 1.25rem);
+    aspect-ratio: 1;
+    background: conic-gradient(from 0deg, transparent 50%, var(--main-color) 95%, transparent 100%);
+    transform: translate(-50%, -50%) rotate(0deg);
+    animation: rotateOrbit 3s linear infinite;
+    will-change: transform;
+}
+
+#clock-container.rainbow-orbit .orbit-sweep {
+    background: conic-gradient(from 0deg, transparent 50%, #f00, #ff0, #0f0, #0ff, #00f, #8b00ff, transparent 100%);
 }
 
 @keyframes rotateOrbit {
-    to { --angle: 360deg; }
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 
 #time {
@@ -319,7 +338,7 @@ body:not(.is-loaded) #clock-container {
     margin-top: 1.875rem;
     position: relative;
     z-index: 20;
-    transition: var(--transition-main);
+    transition: opacity 0.8s var(--ease-out), max-height 0.8s var(--ease-out), max-width 0.8s var(--ease-out), margin-top 0.8s var(--ease-out);
     flex-shrink: 0;
 }
 
@@ -545,26 +564,33 @@ input:checked + .slider:before { transform: translateX(calc(2.375rem - var(--kno
     transform: scale(1.05) translateZ(0);
     filter: blur(1rem);
     transition: opacity 3s ease-out, transform 3s ease-out, filter 3s ease-out;
-    will-change: transform, opacity, filter;
 }
 
 #slideshow-container.revealed {
     opacity: 1;
-    transform: scale(1) translateZ(0);
-    filter: blur(0px);
+    transform: none;
+    filter: none;
 }
 
 .slide {
     position: absolute;
     inset: 0;
-    background-size: cover;
-    background-position: center;
     opacity: 0;
     transition: opacity 2.5s ease-in-out;
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
     transform: translateZ(0);
     will-change: opacity;
+}
+
+.slide img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
 }
 
 #slideshow-overlay {
@@ -731,8 +757,8 @@ body.slideshow-active #slideshow-overlay { opacity: 1; }
     }
     100% {
         opacity: 1;
-        transform: scale(1) translateZ(0);
-        filter: blur(0px);
+        transform: none;
+        filter: none;
     }
 }
 
@@ -766,19 +792,7 @@ body:not(.has-seconds) #slideshow-container.startup-anim {
     opacity: 0.4;
     pointer-events: none;
     filter: grayscale(100%);
-    transition: var(--transition-main);
-}
-
-body.adaptive-sync #time {
-    transition: color 2.5s ease-in-out, text-shadow 2.5s ease-in-out, font-size 0.8s var(--ease-out), gap 0.8s var(--ease-out), margin 0.8s var(--ease-out), outline-color 2.5s ease-in-out, outline-offset 0.4s ease;
-}
-
-body.adaptive-sync .stacked-sec {
-    transition: all 0.5s var(--ease-out), color 2.5s ease-in-out;
-}
-
-body.adaptive-sync #orbit-ring {
-    transition: background 2.5s ease-in-out;
+    transition: opacity 0.8s var(--ease-out), filter 0.8s var(--ease-out);
 }
 
 @media (min-width: 2000px) {

@@ -4,7 +4,7 @@ import { toggleFullscreen, hexToHsl } from './js/utils.js';
 import { updateColorFromGamepad, updateColorFromNative } from './js/color.js';
 import { applyGlow, setClockSize, updateGlowState, updateRainbowOrbitState, showUI, hideUISoon, isOnClock, wakeCursor, openMenu, updateClock } from './js/ui.js';
 import { fetchImageBatch, changeImage } from './js/slideshow.js';
-import { pollGamepad } from './js/gamepad.js';
+import { initGamepad } from './js/gamepad.js';
 import { initCursorTrail } from './js/cursor.js';
 import { initWakeLock, applyWakeLock } from './js/wake.js';
 
@@ -122,8 +122,15 @@ slideshowToggle.addEventListener('change', async () => {
     localStorage.setItem('theme', theme);
 }));
 
-[hueSlider, satSlider, litSlider].forEach(el => el.addEventListener('input', updateColorFromGamepad));
-colorPicker.addEventListener('input', updateColorFromNative);
+let coloringTimer = null;
+const markColoring = () => {
+    root.classList.add('is-coloring');
+    clearTimeout(coloringTimer);
+    coloringTimer = setTimeout(() => root.classList.remove('is-coloring'), 300);
+};
+
+[hueSlider, satSlider, litSlider].forEach(el => el.addEventListener('input', () => { markColoring(); updateColorFromGamepad(); }));
+colorPicker.addEventListener('input', (e) => { markColoring(); updateColorFromNative(e); });
 glowSlider.oninput = (e) => applyGlow(e.target.value);
 formatToggle.onchange = () => { localStorage.setItem('use24H', formatToggle.checked); updateClock(); };
 secondsToggle.onchange = () => { localStorage.setItem('showSec', secondsToggle.checked); updateClock(); };
@@ -160,10 +167,11 @@ trailToggle.onchange = () => {
 wakeToggle.addEventListener('change', applyWakeLock);
 
 sizeSlider.addEventListener('input', () => setClockSize(sizeSlider.value));
-sizeSlider.addEventListener('pointerdown', () => { state.isSizing = true; });
+sizeSlider.addEventListener('pointerdown', () => { state.isSizing = true; root.classList.add('is-sizing'); });
 ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => {
     if (!state.isSizing) return;
     state.isSizing = false;
+    root.classList.remove('is-sizing');
     showUI();
 }));
 
@@ -235,7 +243,7 @@ const init = () => {
     updateClock();
     
     timeElem.setAttribute('tabindex', '0');
-    pollGamepad();
+    initGamepad();
 
     document.body.classList.add('is-loaded');
 
@@ -257,24 +265,17 @@ const init = () => {
     wakeCursor();
 };
 
-function tick() {
-    const currentSecond = new Date().getSeconds();
-    if (currentSecond !== state.lastSecond) {
-        state.lastSecond = currentSecond;
+function scheduleTick() {
+    clearTimeout(state.fallbackInterval);
+    state.fallbackInterval = setTimeout(() => {
         updateClock();
-    }
-    state.rafId = requestAnimationFrame(tick);
+        scheduleTick();
+    }, 1000 - (Date.now() % 1000) + 4);
 }
 
 function manageClockSync() {
-    if (document.hidden) {
-        cancelAnimationFrame(state.rafId);
-        state.fallbackInterval = setInterval(updateClock, 1000);
-    } else {
-        clearInterval(state.fallbackInterval);
-        updateClock(); 
-        state.rafId = requestAnimationFrame(tick);
-    }
+    updateClock();
+    scheduleTick();
 }
 
 document.addEventListener("visibilitychange", manageClockSync);

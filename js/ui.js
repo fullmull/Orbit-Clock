@@ -23,6 +23,7 @@ export const updateGlowState = () => {
 
 export const updateRainbowOrbitState = () => {
     container.classList.toggle('rainbow-orbit', rainbowOrbitToggle.checked);
+    queueFavicon();
 };
 
 const hideUI = () => {
@@ -88,7 +89,7 @@ export const openMenu = () => {
 
 export function updateFavicon() {
     ctx.clearRect(0, 0, 32, 32);
-    const color = getComputedStyle(root).getPropertyValue('--main-color').trim();
+    const color = root.style.getPropertyValue('--main-color').trim() || '#2830cc';
     ctx.beginPath();
     ctx.arc(16, 16, 12, 0, Math.PI * 2);
     ctx.lineWidth = 4;
@@ -117,8 +118,8 @@ export function updateClock() {
     const mStr = now.getMinutes().toString().padStart(2, '0');
     const sStr = now.getSeconds().toString().padStart(2, '0');
 
-    if(hElem.innerText !== hStr) hElem.innerText = hStr;
-    if(mElem.innerText !== mStr) mElem.innerText = mStr;
+    if(hElem.textContent !== hStr) hElem.textContent = hStr;
+    if(mElem.textContent !== mStr) mElem.textContent = mStr;
     
     const isStacked = layoutToggle.checked;
     const showSec = secondsToggle.checked;
@@ -135,9 +136,15 @@ export function updateClock() {
     
     if (showSec) {
         const secEl = isStacked ? sWrap.querySelector('.stacked-sec') : sWrap.querySelector('.classic-sec');
-        if (secEl && secEl.innerText !== sStr) secEl.innerText = sStr;
+        if (secEl && secEl.textContent !== sStr) secEl.textContent = sStr;
     }
     
-    document.title = `${hStr}:${mStr} | Orbit Clock`;
-    updateFavicon();
+    const title = `${hStr}:${mStr} | Orbit Clock`;
+    if (document.title !== title) document.title = title;
 }
+
+let faviconTimer = null;
+export const queueFavicon = () => {
+    clearTimeout(faviconTimer);
+    faviconTimer = setTimeout(updateFavicon, 250);
+};

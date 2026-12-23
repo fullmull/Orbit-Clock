@@ -39,6 +39,13 @@ function updateGlassDim(img) {
     }
 }
 
+function clearLayer(layer) {
+    layer.style.transition = 'none';
+    layer.style.opacity = 0;
+    layer.replaceChildren();
+    requestAnimationFrame(() => requestAnimationFrame(() => { layer.style.transition = ''; }));
+}
+
 export async function changeImage() {
     if (!state.isSlideshowActive) return;
     if (state.dynamicImageQueue.length === 0) {
@@ -52,6 +59,7 @@ export async function changeImage() {
     const nextImage = state.dynamicImageQueue.pop();
     const preloader = new Image();
     preloader.crossOrigin = "Anonymous";
+    preloader.alt = '';
     preloader.src = nextImage;
     try {
         await preloader.decode();
@@ -89,21 +97,13 @@ export async function changeImage() {
     } catch(e) {
         return changeImage();
     }
-    if (state.activeLayer === 1) {
-        slide2.style.zIndex = 1;
-        slide1.style.zIndex = 0;
-        slide2.style.backgroundImage = `url('${nextImage}')`;
-        slide2.style.opacity = 1;
-        setTimeout(() => { if (state.activeLayer === 2) slide1.style.opacity = 0; }, 2500);
-        state.activeLayer = 2;
-    } else {
-        slide1.style.zIndex = 1;
-        slide2.style.zIndex = 0;
-        slide1.style.backgroundImage = `url('${nextImage}')`;
-        slide1.style.opacity = 1;
-        setTimeout(() => { if (state.activeLayer === 1) slide2.style.opacity = 0; }, 2500);
-        state.activeLayer = 1;
-    }
+    const [incoming, outgoing, nextLayer] = state.activeLayer === 1 ? [slide2, slide1, 2] : [slide1, slide2, 1];
+    incoming.style.zIndex = 1;
+    outgoing.style.zIndex = 0;
+    incoming.replaceChildren(preloader);
+    incoming.style.opacity = 1;
+    setTimeout(() => { if (state.activeLayer === nextLayer) clearLayer(outgoing); }, 2600);
+    state.activeLayer = nextLayer;
     if (!state.slideshowRevealed) {
         state.slideshowRevealed = true;
         const elapsed = Date.now() - state.appStartTime;
